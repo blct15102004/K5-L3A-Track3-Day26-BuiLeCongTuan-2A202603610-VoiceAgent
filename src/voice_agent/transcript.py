@@ -22,11 +22,14 @@ class TranscriptLogger:
     def write(self, role: str, text: str | None, **extra: object) -> None:
         if not text:
             return
+        self.write_event(role, text=text, **extra)
+
+    def write_event(self, role: str, **extra: object) -> None:
+        """Ghi một sự kiện (tin nhắn hoặc chỉ số latency) ra file JSONL."""
         record = {
             "ts": round(time.time(), 3),
             "session": self.session_id,
             "role": role,
-            "text": text,
             **extra,
         }
         with self.path.open("a", encoding="utf-8") as fh:
